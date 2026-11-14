@@ -10,8 +10,8 @@ Widdershins is not just another blogging platform, social network, content manag
 
 The environment provides five core capabilities:
 
-1. **Personal identity:** A persistent identity for participating in the social web.
-2. **Personal publishing:** One place for writing, photographs, videos, music, bookmarks, collections, and other content.
+1. **Personal publishing:** One place for writing, photographs, videos, music, bookmarks, collections, and other content.
+2. **Personal identity:** A persistent identity for participating in the social web.
 3. **Social relationships:** Friends, followers, groups, conversations, and sharing, all on your own site.
 4. **Collection and Curation:** A unified interface for following people and websites.
 5. **Shared experiences:** Activities people can enjoy together, such as games, collaborative projects, and community events.
@@ -23,4 +23,7 @@ The environment provides five core capabilities:
 3. **Social interaction without engagement manipulation** -- Chronological feeds, explicit subscriptions, user-controlled filters, and transparent discovery. No algorithmic feed whose primary objective is maximizing time spent on the platform. Spend as much time as you want here. Then go touch grass.
 4. **Progressive adoption** -- A personal space should be useful from day one. Features can be enabled individually, as you need them.
 
-[Developer Documentation](developer/index.md)
+## Further reading
+
+- [Developer Documentation](developer/index.md)
+- [Project Management Documentation](project/index.md)
