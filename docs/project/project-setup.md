@@ -17,6 +17,6 @@ Define procedures for setting up and running the project, including development,
 ### Acceptance Criteria
 
 - [ ] `docker compose -f <file> up` starts without errors.
-- [ ] Widdershins application is accessible at `http://localhost:8080`.
+- [ ] Widdershins application is accessible at `http://localhost:8080`. Health check responds with 200 OK.
 - [ ] All persistent data is stored in mapped volumes and is retained across container restarts.
 - [ ] Public storages are accessible at their assigned ports or subdomains.

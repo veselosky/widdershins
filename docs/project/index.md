@@ -2,8 +2,9 @@
 
 This is the main entry point for project management documentation for the Widdershins project.
 
-- [Project Setup](project-setup.md)
-- [Account Provisioning](account-provisioning.md)
+- MILESTONE 1: [Project Setup](project-setup.md)
+- MILESTONE 2: [Account Provisioning](account-provisioning.md)
+- MILESTONE 3: [Git storage backend](git-storage-backend.md)
 - Site Management and Provisioning (subdomain only)
   - UI: Site CRUD
   - UI: Site Switching
