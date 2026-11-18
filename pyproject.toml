@@ -11,7 +11,7 @@ dependencies = [
     "pillow>=12.3.0",
     "rich>=15.0.0",
     "granian>=2.8.4",
-    "django-storages>=1.14.6",
+    "django-storages[s3]>=1.14.6",
 ]
 
 [dependency-groups]
@@ -29,7 +29,7 @@ dev = [
 
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = [
