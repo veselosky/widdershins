@@ -27,6 +27,15 @@ dev = [
     "uv-bump>=0.6.0",
 ]
 
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# use module-name = ["foo", "bar"] to build multiple modules in one project
+module-name = "widdershins"
+module-root = ""
+
 [tool.ruff]
 line-length = 88
 target-version = "py314"
@@ -53,6 +62,30 @@ ignore = [
 "manage.py" = ["E402"]
 "*/celery.py" = ["T201"]  # Allow print in debug tasks
 
-# [tool.ruff.lint.isort]
-# Replace "project_name" with the actual project package name
-# known-first-party = ["project_name"]
+[tool.ruff.lint.isort]
+known-first-party = ["widdershins"]
+
+[tool.tox]
+requires = ["tox>=4.64.8","tox-uv>=1.36.1"]
+env_list = [
+    "py314-django61",
+    "py315-django61",
+    "py314-checks",
+]
+package = "editable"
+
+[tool.tox.env_run_base]
+set_env = { IGNORE_ENV_FILE="true", SECRET_KEY="For testing only!", ALLOWED_HOSTS="*" }
+commands = [ ["python", "manage.py", "collectstatic", "--noinput"], ["python", "-Wa", "manage.py", "test"], ]
+
+[tool.tox.envs.py314-checks]
+basepython = "python3.14"
+commands = [
+    ["python", "manage.py", "check"],
+    ["python", "manage.py", "validate_templates"],
+    ["python", "manage.py", "makemigrations", "--no-input", "--check", "--dry-run"],
+]
+
+[tool.tox.gh.python]
+"3.14" = ["py314"]
+"3.15" = ["py315"]
