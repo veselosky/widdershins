@@ -4,6 +4,7 @@ site_name = "Documentation"
 # site_description = "Your project description"
 # site_author = "Your name"
 site_dir = "var/docs"
+dev_addr = "127.0.0.1:3000"
 
 # copyright = "Copyright &copy; 2026 Your name"
 
