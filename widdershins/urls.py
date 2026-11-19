@@ -17,10 +17,16 @@ Including another URLconf
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from health_check.views import HealthCheckView
 
 urlpatterns = [
     path("admin/doc/", include("django.contrib.admindocs.urls")),
     path("admin/", admin.site.urls),
+    path(
+        "_check/",
+        HealthCheckView.as_view(checks=["health_check.Database"]),
+        name="health_check",
+    ),
 ]
 
 if settings.DEBUG:
