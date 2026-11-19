@@ -29,7 +29,6 @@ INSTALLED_APPS = [
     # Add your custom apps here:
     # Third party apps:
     "django_extensions",
-    "health_check",
     # Core Django apps below custom so we can override their templates
     "django.contrib.admin",
     "django.contrib.admindocs",
