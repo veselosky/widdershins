@@ -27,6 +27,7 @@ ROOT_URLCONF = f"{PROJECT}.urls"
 
 INSTALLED_APPS = [
     # Add your custom apps here:
+    "widdershins",
     # Third party apps:
     "django_extensions",
     # Core Django apps below custom so we can override their templates
@@ -36,7 +37,6 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "django.contrib.sites",
     "django.contrib.staticfiles",
 ]
 
