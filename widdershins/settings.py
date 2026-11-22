@@ -122,12 +122,16 @@ DATA_DIR = Path(env.str("DATA_DIR", default=str(BASE_DIR.joinpath("var"))))
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
-STATIC_URL = "/static/"
-STATIC_ROOT = DATA_DIR / "www" / "static"
+STATIC_URL = env.str("STATIC_URL", default="/static/")
+STATIC_ROOT = Path(env.str("STATIC_ROOT", default=str(DATA_DIR / "www" / "static")))
 STATIC_ROOT.mkdir(parents=True, exist_ok=True)
-MEDIA_URL = "/media/"
-MEDIA_ROOT = DATA_DIR / "www" / "media"
+MEDIA_URL = env.str("MEDIA_URL", default="/media/")
+MEDIA_ROOT = Path(env.str("MEDIA_ROOT", default=str(DATA_DIR / "www" / "media")))
 MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
+
+PUBLIC_URL = env.str("PUBLIC_URL", default="/")
+PUBLIC_ROOT = Path(env.str("PUBLIC_ROOT", default=str(DATA_DIR / "www")))
+PUBLIC_ROOT.mkdir(parents=True, exist_ok=True)
 
 # ManifestStaticFilesStorage is recommended in production, to prevent outdated
 # Javascript / CSS assets being served from cache.
@@ -138,21 +142,35 @@ RELEASE_ID = env.str("RELEASE_ID", default="")
 RELEASE_ID_STRATEGY = env.str(
     "RELEASE_ID_STRATEGY", default=f"{PROJECT}.storages.git_hash"
 )
-STATIC_OPTS = {
-    "release_id": RELEASE_ID,
-    "release_id_strategy": RELEASE_ID_STRATEGY,
-}
+STATICFILES_STORAGE = env.str(
+    "STATICFILES_STORAGE",
+    default=f"{PROJECT}.storages.ReleaseSpecificManifestLocalStorage",
+)
+STATIC_OPTS = {}
+if STATICFILES_STORAGE in {
+    f"{PROJECT}.storages.ReleaseSpecificManifestLocalStorage",
+    f"{PROJECT}.storages.ReleaseSpecificManifestS3Storage",
+}:
+    STATIC_OPTS.update(release_id=RELEASE_ID, release_id_strategy=RELEASE_ID_STRATEGY)
+STATIC_OPTS.update(env.json("STATICFILES_STORAGE_OPTIONS", default={}))
 STORAGES = {
     "default": {
         "BACKEND": env.str(
             "DEFAULT_STORAGE", default="django.core.files.storage.FileSystemStorage"
         ),
+        "OPTIONS": env.json("DEFAULT_STORAGE_OPTIONS", default={}),
+    },
+    "public": {
+        "BACKEND": env.str(
+            "PUBLIC_STORAGE", default="django.core.files.storage.FileSystemStorage"
+        ),
+        "OPTIONS": env.json(
+            "PUBLIC_STORAGE_OPTIONS",
+            default={"location": str(PUBLIC_ROOT), "base_url": PUBLIC_URL},
+        ),
     },
     "staticfiles": {
-        "BACKEND": env.str(
-            "STATICFILES_STORAGE",
-            default=f"{PROJECT}.storages.ReleaseSpecificManifestLocalStorage",
-        ),
+        "BACKEND": STATICFILES_STORAGE,
         "OPTIONS": STATIC_OPTS,
     },
 }
@@ -359,9 +377,10 @@ if DEBUG:
     if find_spec("debug_toolbar") is not None:
         INSTALLED_APPS.append("debug_toolbar")
         MIDDLEWARE.append("debug_toolbar.middleware.DebugToolbarMiddleware")
-        INTERNAL_IPS = [
-            "127.0.0.1",
-        ]
+        # Ignore INTERNAL_IPS, just show when DEBUG==True.
+        DEBUG_TOOLBAR_CONFIG = {
+            "SHOW_TOOLBAR_CALLBACK": lambda request: DEBUG,
+        }
         # See also urls.py for debug_toolbar urls
 
     if find_spec("django_removals") is not None:

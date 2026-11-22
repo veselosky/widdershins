@@ -14,17 +14,17 @@ Define procedures for setting up and running the project, including development,
   - staticfiles storage -> `var/www/static`
   - public storage -> `var/www`
   - db volume -> `var/db`
-- [ ] Update example.env with storages examples.
-- [ ] Django storages settings for all volumes, configured from environment.
-- [ ] Dockerfile to build widdershins application (use uv to manage python, trixie-slim as base image).
-- [ ] Define a Docker Compose configuration for local development, running the Django application and Caddy. Ensure default, staticfiles, and public volumes are bind-mounted for both Django and Caddy. Code must be bind-mounted to the Django container for development purposes.
-- [ ] Create Caddyfile for local development serving content from the mapped volumes on port 8080 and proxying all other requests to Django on port 8000.
+- [X] Update example.env with storages examples.
+- [X] Django storages settings for all volumes, configured from environment.
+- [X] Dockerfile to build widdershins application (use uv to manage python, trixie-slim as base image).
+- [X] Define a Docker Compose configuration for local development, running the Django application and Caddy. Ensure default, staticfiles, and public volumes are bind-mounted for both Django and Caddy. Code must be bind-mounted to the Django container for development purposes.
+- [X] Create Caddyfile for local development serving content from the mapped volumes on port 8080 and proxying all other requests to Django on port 8000.
 
 ### Acceptance Criteria
 
-- [ ] For testing purposes, add a `robots.txt` file to the `public` volume, and a README.md file to the `default` and `staticfiles` volumes.
-- [ ] `docker compose -f <file> up` starts without errors.
-- [ ] Widdershins application Health check responds with 200 OK at `http://localhost:8000/_check/`.
-- [ ] `http://localhost:8080/robots.txt` returns the expected content.
-- [ ] `http://localhost:8080/media/README.md` returns the expected content.
-- [ ] `http://localhost:8080/static/README.md` returns the expected content.
+- [X] For testing purposes, add a `robots.txt` file to the `public` volume, and a README.md file to the `default` and `staticfiles` volumes.
+- [X] `docker compose -f <file> up` starts without errors.
+- [X] Widdershins application Health check responds with 200 OK at `http://localhost:8000/_check/`.
+- [X] `http://localhost:8080/robots.txt` returns the expected content.
+- [X] `http://localhost:8080/media/README.md` returns the expected content.
+- [X] `http://localhost:8080/static/README.md` returns the expected content.

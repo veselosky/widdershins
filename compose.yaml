@@ -1,0 +1,47 @@
+services:
+  django:
+    build:
+      context: .
+      args:
+        - UV_ARGS=--upgrade
+    environment:
+      IGNORE_ENV_FILE: "true"
+      SECRET_KEY: "local-development-only-change-for-production"
+      DEBUG: "true"
+      ALLOWED_HOSTS: localhost,.localhost,127.0.0.1,django
+      DATA_DIR: /var
+      RELEASE_ID: development
+    command:
+      - sh
+      - -c
+      - >-
+        python manage.py migrate --noinput &&
+        python manage.py collectstatic --noinput &&
+        python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/app
+      - ./var/www:/var/www
+      - ./var/www/media:/var/www/media
+      - ./var/www/static:/var/www/static
+      - ./var/db:/var/db
+      - ./var/log:/var/log
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/_check/', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      start_period: 30s
+      retries: 12
+  caddy:
+    image: caddy:2
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./var/www:/var/www:ro
+      - ./var/www/media:/var/www/media:ro
+      - ./var/www/static:/var/www/static:ro
+    depends_on:
+      django:
+        condition: service_healthy

@@ -1,6 +1,7 @@
 # Developer Documentation
 
 - [Architecture Overview](architecture.md)
+- [Local Development](local-dev.md)
 
 Widdershins is architected as a system, not just an application. It manages a user's personal space on the web, and participates in the social web using open federation protocols like ActivityPub.
 

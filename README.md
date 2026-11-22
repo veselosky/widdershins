@@ -102,5 +102,7 @@ uv sync --upgrade-package django
 For production, install only the core dependencies:
 
 ```bash
-uv sync --locked
+uv sync --locked --no-dev
 ```
+
+See [Local Development](docs/developer/local-dev.md) for Docker development, storage mappings, acceptance checks, and production setup.

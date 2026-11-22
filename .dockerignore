@@ -1,0 +1,10 @@
+.git
+.venv
+.tox
+.env
+.env.*
+var
+__pycache__
+*.pyc
+.ruff_cache
+site

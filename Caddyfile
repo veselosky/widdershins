@@ -1,0 +1,20 @@
+:8080 {
+	root * /var/www
+
+	handle /media/* {
+		file_server
+	}
+
+	handle /static/* {
+		file_server
+	}
+
+	@public file {path}
+	handle @public {
+		file_server
+	}
+
+	handle {
+		reverse_proxy django:8000
+	}
+}
