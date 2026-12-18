@@ -44,7 +44,7 @@ The system can be divided into logical domains of work.
 3. The Static Site Generator -- A static site generator transforms canonical content into static files in multiple formats for serving to the public web.
 4. The Media Pipeline -- The media pipeline transforms uploaded media into renditions suitable for public consumption, such as resizing images or transcoding video.
 5. The Social Pipeline -- The social pipeline transforms social data into a format suitable for public consumption, such as generating ActivityPub JSON for likes and replies for content objects.
-6. The Outbox -- The outbox handles all outbound content delivery, including webmentions, ActivityPub, etc. 
+6. Fedimail -- Fedimail handles all outbound content delivery, including webmentions, ActivityPub Federation, and any push-style syndication. 
 7. The Web Server -- The web server serves static files to the public web.
 
 ## Web Front End Request Flow
@@ -108,7 +108,7 @@ flowchart TD
     publishing --> public
     subgraph delivery ["Delivery Layer"]
       direction LR
-      outbox[Outbox Federation/Syndication] ~~~ caddy[Caddy Public Web Server]
+      fedimail[Federation/Syndication] ~~~ caddy[Caddy Public Web Server]
     end
     public --> delivery
 ```
@@ -156,4 +156,4 @@ flowchart TD
   socialcache --> socialpipe[Social Pipeline]
   socialpipe[Social Pipeline] --> publicsite[(Public Social Metadata)]
 ```
-Social data's pace of change is unpredictable and potentially rapid, since it comes from third parties. Social data typically references a specific content object; changes do not require index updates or site regeneration. Therefore, social data is published independently of content and media, and included in the public site by reference only. This prevent unnecessary regeneration of files that have not changed, and allows social data to be updated in near real-time.
+Social data's pace of change is unpredictable and potentially rapid, since it comes from third parties. Social data typically references a specific content object; changes do not require index updates or site regeneration. Therefore, social data is published independently of content and media, and included in the public site by reference only. This prevents unnecessary regeneration of files that have not changed, and allows social data to be updated in near real-time.
