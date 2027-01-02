@@ -11,16 +11,29 @@ The system consists of multiple processes and storage areas. All the web serving
 - Content resources are file-based and canonical. Databases maintain indexes, operational state, relationships, and other structured information useful to the application.
 - Representations are secondary. They are generated from resources, and cached or stored for performance. A resource may have any number of representations in different formats.
 - Activities are first-class objects.
-- A website should be exportable independently of Widdershins.
-- Canonical content should be usable without a running Widdershins instance.
-- Moving a website between Widdershins instances should be a supported operation.
-- Discontinuing participation in a federation protocol should not affect the underlying website.
-- A published website should remain functional even if the application that manages it is unavailable. This is why the system is focused on static asset generation and caching, rather than dynamic content generation.
-- Publication exposes a coherent version of the generated website. A failed build leaves the previous version available. 
-- Activities that reference content *must* be published *after* the content's publication, not before. Outbound federation does not announce an unpublished version (it is downstream of publication).
 - Persona: A public-facing identity that participates in the social web.
 - Site: A personal web space with a dedicated git repository for its resources. A site IS A persona, but additional personas may be associated with a site (e.g. a family website is a persona representing the family, but each family member may also have a persona on that site).
 - User: An authenticated account that operates the software. Users have a many-to-many relationship with sites. A user may operate multiple sites, and a site may be operated by multiple users. Users may have different roles and permissions on each site. One user is the designated owner of a site, and has full administrative permissions on that site. Users are only related to personas through sites, not directly, although permissions may restrict which personas on a site a given user has access to, or whether they have permission to create new personas.
+
+## Constraints and Non-Goals
+
+Widdershins' philosophy is to allow participation in the public social web. It is therefore geared around publishing public and semi-public[^1] content. We believe this is the wrong platform for private communication (even if that feature is supported by underlying protocols like ActivityPub).
+
+[^1]: We define semi-public content as *unlisted* but *ungated*. Anyone with the URL has access.
+
+**Facilitating private conversation is a non-goal of Widdershins.** We encourage users to use Signal, encrypted email, or some other dedicated app that supports end to end encryption for private communications.
+
+Gated content and/or targeted syndication (syndication explicitly addressed only to specific participants) is not supported currently. Such features may be supported in the future through integration with other apps.
+
+Additional constraints:
+
+- A website is an exportable artifact useful independent of Widdershins. A published website should remain functional even if the application that manages it is unavailable. This is why the system is focused on static asset generation and caching, rather than dynamic content generation.
+- Canonical content should be usable without a running Widdershins instance (that is, the site generator can do its work when the CMS is down).
+- Moving a website between Widdershins instances should be a supported operation.
+- Discontinuing participation in a federation protocol should not affect the underlying website.
+- Publication exposes a coherent version of the generated website. A failed build leaves the previous version available. 
+- Activities that reference content *must* be published *after* the content's publication, not before. Outbound federation does not announce an unpublished version (it is downstream of publication).
+- Third-party content is *untrusted* and must always be carefully controlled and sanitized wherever it is used.
 
 ## Data Stores
 
@@ -30,10 +43,10 @@ There are many data stores in a Widdershins system. Each store has a specific pu
 2. The Content Repository -- Stores canonical text-based content for each site as a git repository. Each site has a separate, dedicated repository. Also contains Hugo configuration for the static site generator, and metadata about uploaded media files. The content repository is the canonical source of truth for all content on the site, including configuration and metadata needed to build the site. (Hugo themes are stored separately and referenced by the site configuration, so they are not part of the content repository.)
 3. Uploaded Media Storage -- Stores media files uploaded by users. Media here means any binary files or documents that cannot easily be versioned in git, including images, audio, video, PDF.
 4. The Social Database -- Stores the social graph and *durable* data from social interactions: followers, following, likes, replies, webmentions. Includes any data or content that originates elsewhere, but may be used when generating the site.
-5. The Social Cache -- Stores copies of third-party content that will be presented to the user in the Social Dashboard or used as part of the social metadata. This content is ephemeral and unversioned. It could (theoretically) be regenerated at any time by re-fetching it from the original source, but caching it improves performance and reduces load on third-party servers.
+5. The Social Cache -- Stores copies of third-party content that will be presented to the user in the Social Dashboard or used as part of the public social data. This content is ephemeral and unversioned. It could (theoretically) be regenerated at any time by re-fetching it from the original source, but caching it improves performance and reduces load on third-party servers.
 6. The Public Site -- Stores the static files generated by the static site generator for serving to the public web. This content is representational, not canonical. It is generated from the canonical content in the content repository and may be regenerated at any time.
 7. The Public Media Storage -- Stores media files that are part of the public site, such as images, audio, and video. These files are typically a rendition of uploaded media reformatted for public consumption, such as resized images or transcoded video.
-8. Public Social Metadata -- Stores the output of the social pipeline, where it can be referenced by the public site.
+8. Public Social Data -- Stores the output of the social pipeline, where it can be referenced by the public site.
 
 ## Logical Applications
 
@@ -92,9 +105,9 @@ flowchart TD
     privatedata --> publishing
     subgraph public ["Public data"]
       direction LR
-      publicsite[(Public site)] ~~~ publicmedia[(Public media)]
-      publicmedia ~~~ activitylog[(Activity log)]
-      activitylog ~~~ socialmeta[(Social metadata)]
+      publicsite[(Public Site)] ~~~ publicmedia[(Public Media)]
+      publicmedia ~~~ activitylog[(Activity Log)]
+      activitylog ~~~ socialmeta[(Social Data)]
     end
     publishing --> public
     subgraph delivery ["Delivery Layer"]
@@ -142,6 +155,7 @@ flowchart TD
   CMS -->|Index| mgmtdb[(Management DB)]
   gitrepo -->|Content, Config| sitegen[Site Generator]
   sitegen[Site Generator] --> publicsite[(Public Site)]
+  sitegen --> activitylog[(Activity Log)]
 ```
 
 Content is created and edited in the CMS, stored in the content repository, and published to the public site. The management database indexes the content for CMS use. Configuration settings for the static site generator are stored in the content repository, allowing site regeneration to occur even when the CMS is unavailable. 
@@ -153,7 +167,9 @@ Content is created and edited in the CMS, stored in the content repository, and 
 - Infrastructure placement is independent of public identity.
 - Domain changes and migrations are explicitly recognized as identity lifecycle events.
 
-A publishing event in the content lane typically involves synchronized update of many files: an article, section page, home page, category page, RSS feed, sitemap, and search index may all need updating from one event. For this reason, the site is generated and published as a single artifact. (But for efficiency, the site generator may shortcut to regenerate only defined subsets, copying the rest from previous generations, when it is safe to do so.)
+A publishing event in the content lane typically involves synchronized update of many files: an article, section page, home page, category page, RSS feed, sitemap, and search index may all need updating from one event. For this reason, the site is generated and published as a single artifact. (But for efficiency, the site generator may shortcut to regenerate only defined subsets, pulling the rest from previous generations, when it is safe to do so.)
+
+After generating the public site, the site generator calculates the diff from the previous publication and updates the Activity Log, a log of events related to content activity. For example, an article in the repository may be scheduled for future publication. At publication time, the site generator regenerates the site to make the article available, and at that time adds a Create Activity to the Activity Log. If the Article contains outgoing webmentions, those too are added to the Activity Log.
 
 Although Hugo has some media processing capabilities, we do not use them. Media is included in the site by reference only. Hugo sees media as URLs, not files. This helps keep site generation fast and efficient.
 
@@ -164,16 +180,22 @@ flowchart TD
   dashboard[Social Dashboard] --> socialdb[(Social DB)]
   inbox[Inbox] --> socialcache[(Social Cache)]
   dashboard --> socialcache[(Social Cache)]
+  activitylog[(Activity Log)] --> socialpipe[Social Pipeline]
   socialdb --> socialpipe[Social Pipeline]
   socialcache --> socialpipe[Social Pipeline]
-  socialpipe[Social Pipeline] --> publicsite[(Public Social Metadata)]
+  socialpipe[Social Pipeline] --> publicsite[(Public Social Data)]
+  publicsite --> fedimail[Federation/Syndication]
 ```
 
 Social data's pace of change is unpredictable and potentially rapid, since much of it comes from third parties. Social data often references a specific content object; changes do not require index updates or site regeneration. Therefore, social data is published independently of content and media, and included in the public site by reference only (typically using client-side JavaScript). This prevents unnecessary regeneration of files that have not changed, and allows social data to be updated in near real-time.
 
-Social metadata is an enhancement to the published website rather than a dependency required for it to function. A public article should remain readable, navigable, and accessible even if the Social Pipeline is unavailable or JavaScript is disabled.
+The Social Pipeline is responsible for creating many of the static files used in social web interactions, such as the ActivityPub `outbox`, `followers`, and `following` files, as well as ActivityPub `replies` and `likes` files for content. It reads from the Activity Log to discover content Activities, and the Social Database to discover other social activities. The files it generates may use content from the Social Cache, such as avatar images.
+
+Social data is an enhancement to the published website rather than a dependency required for it to function. A public article should remain readable, navigable, and accessible even if the Social Pipeline is unavailable or JavaScript is disabled.
 
 As with the site itself, social data is published as static files and remains available even if the pipeline is down.
+
+The Federation/Syndication app (Fedimail for short) monitors the Social Data for new Activities, changes in followers, and other syndicatable events, and delivers outbound messages for those events (including webmentions).
 
 ## Fault Isolation
 
@@ -187,5 +209,5 @@ The high variability of remote traffic and media processing should not be allowe
 | Remote federation server unavailable | Local publishing continues |
 | Fedimail unavailable | Distribution requests are retained |
 | Social Cache lost | Social Dashboard functionality may be temporarily degraded |
-| Social Pipeline unavailable | Website content remains available with potentially stale social metadata |
+| Social Pipeline unavailable | Website content remains available with potentially stale social data |
 | Inbox overloaded | Public content serving remains substantially unaffected |
